@@ -17,6 +17,9 @@ public class REPLTerminalView extends TerminalView {
 
     HashMap<String, CommandEntry> commands;
 
+    protected boolean isConfirming = false;
+    protected Runnable confirmCallback = null;
+
     protected record CommandEntry (
             Consumer<List<String>> callback,
             BooleanSupplier condition
@@ -50,6 +53,21 @@ public class REPLTerminalView extends TerminalView {
 
     private void parseCommand(String command) throws InvalidCommandException {
         command = command.toLowerCase().trim();
+
+        if (isConfirming) {
+            if (command.equals("y")) {
+                 if (confirmCallback != null) {
+                     confirmCallback.run();
+                 }
+                isConfirming = false;
+            } else if (command.equals("n")) {
+                isConfirming = false;
+            } else {
+                showError("Answer should be y/n.");
+            }
+
+            return;
+        }
 
         List<String> commandParts = List.of(command.split(" "));
         String commandBase = commandParts.getFirst();
@@ -97,6 +115,20 @@ public class REPLTerminalView extends TerminalView {
                         0
                 )
         );
+    }
+
+    public void confirm(String message, Runnable callback) {
+        addLine(
+                message,
+                new TerminalBuffer.Decoration(
+                        null,
+                        null,
+                        null,
+                        0
+                )
+        );
+        isConfirming = true;
+        confirmCallback = callback;
     }
 
     protected void renderLines(ArrayList<REPLLine> lines, TerminalBuffer buffer) {

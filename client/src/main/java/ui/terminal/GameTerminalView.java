@@ -165,28 +165,35 @@ public class GameTerminalView extends REPLTerminalView {
 
     private void helpHandler(List<String> arguments) {
         addHelpTable(List.of(
-                new HelpTableRow("move",   List.of("<move>"),       "Move a piece using algebraic notation"),
-                new HelpTableRow("legal",  List.of("<position>"),   "Highlight all legal moves for a piece"),
-                new HelpTableRow("redraw", List.of(),                   "Refresh the chess board"),
-                new HelpTableRow("leave",  List.of(),                   "Leave the game without resigning"),
-                new HelpTableRow("resign", List.of(),                   "Resign the game"),
-                new HelpTableRow("help",   List.of(),                   "Show available commands")
+                new HelpTableRow("move",   List.of("<move>", "[promotion - Q/K/R/B]"),"Move a piece using algebraic notation"),
+                new HelpTableRow("legal",  List.of("<position>"),                 "Highlight all legal moves for a piece"),
+                new HelpTableRow("redraw", List.of(),                                 "Refresh the chess board"),
+                new HelpTableRow("leave",  List.of(),                                 "Leave the game without resigning"),
+                new HelpTableRow("resign", List.of(),                                 "Resign the game"),
+                new HelpTableRow("help",   List.of(),                                 "Show available commands")
         ));
     }
 
     private void moveHandler(List<String> arguments) {
-        if (arguments.size() != 1) {
+        if (arguments.size() != 1 && arguments.size() != 2) {
             showError("Wrong number of arguments for `move`.");
-            showError("▸ move <move>");
+            showError("▸ move <move> [promotion]");
             return;
         }
 
         ChessMove move;
 
         try {
-            move = ChessMove.buildMove(arguments.getFirst());
+            String moveNotation = arguments.getFirst();
+            String promotion = null;
+
+            if (arguments.size() == 2) {
+                promotion = arguments.getLast();
+            }
+
+            move = ChessMove.buildMove(moveNotation, promotion);
         } catch (InvalidMoveException e) {
-            showError("Invalid chess move. Use algebraic notation (e.g., d2d4).");
+            showError("Invalid chess move. Use algebraic notation (e.g., d2d4). Choose from Q/K/R/B for promotion.");
             return;
         }
 
@@ -226,11 +233,13 @@ public class GameTerminalView extends REPLTerminalView {
             return;
         }
 
-        try {
-            facade.resign(authState.getAuth().authToken(), gameState.getGame().gameID());
-        } catch (Exception e) {
-            showError("Connection error.");
-        }
+        confirm("Are you sure you want to resign? (y/n) ", () -> {
+            try {
+                facade.resign(authState.getAuth().authToken(), gameState.getGame().gameID());
+            } catch (Exception e) {
+                showError("Connection error.");
+            }
+        });
     }
 
     private void redrawHandler(List<String> arguments) {

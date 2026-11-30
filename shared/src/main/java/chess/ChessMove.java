@@ -44,7 +44,7 @@ public class ChessMove {
         return promotionPiece;
     }
 
-    public static ChessMove buildMove(String notation) throws InvalidMoveException {
+    public static ChessMove buildMove(String notation, String promotion) throws InvalidMoveException {
         notation = notation.trim().toLowerCase();
 
         if (!notation.matches("^[a-h][1-8][a-h][1-8]$")) {
@@ -54,7 +54,19 @@ public class ChessMove {
         ChessPosition startPosition = ChessBoard.algebraicToMatrix(notation.substring(0, 2));
         ChessPosition endPosition = ChessBoard.algebraicToMatrix(notation.substring(2));
 
-        return new ChessMove(startPosition, endPosition, null);
+        ChessPiece.PieceType promotionPiece = null;
+
+        if (promotion != null) {
+            promotionPiece = switch (promotion.toUpperCase()) {
+                case "Q" -> ChessPiece.PieceType.QUEEN;
+                case "K" -> ChessPiece.PieceType.KNIGHT;
+                case "R" -> ChessPiece.PieceType.ROOK;
+                case "B" -> ChessPiece.PieceType.BISHOP;
+                default -> throw new InvalidMoveException();
+            };
+        }
+
+        return new ChessMove(startPosition, endPosition, promotionPiece);
     }
 
     @Override

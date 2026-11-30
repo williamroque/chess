@@ -125,24 +125,40 @@ public class WebsocketHandler extends Handler {
 
             manager.broadcast(gameID, new LoadGameMessage(data), null);
             manager.broadcast(gameID, new NotificationMessage(
-                    currentUsername + " just moved"
+                    currentUsername + " just made a move (" + command.getMove().toString() + ")"
             ), authToken);
 
             ChessGame.TeamColor winner = game.getWinner();
 
             if (winner == null) {
+                if (game.isInCheck(ChessGame.TeamColor.WHITE)) {
+                    manager.broadcast(gameID, new NotificationMessage(
+                            "White (" + data.whiteUsername() + ") is in check!"
+                    ), null);
+                } else if (game.isInCheck(ChessGame.TeamColor.BLACK)) {
+                    manager.broadcast(gameID, new NotificationMessage(
+                            "Black (" + data.blackUsername() + ") is in check!"
+                    ), null);
+                }
+
                 return;
             }
 
+            String winnerUsername;
+
             switch (winner) {
                 case WHITE:
+                    winnerUsername = data.whiteUsername();
+
                     manager.broadcast(gameID, new NotificationMessage(
-                            "The game has ended in checkmate. White wins!"
+                            "The game has ended in checkmate. White (" + winnerUsername + ") wins!"
                     ), null);
                     break;
                 case BLACK:
+                    winnerUsername = data.blackUsername();
+
                     manager.broadcast(gameID, new NotificationMessage(
-                            "The game has ended in checkmate. Black wins!"
+                            "The game has ended in checkmate. Black (" + winnerUsername + ") wins!"
                     ), null);
                     break;
             }

@@ -49,6 +49,10 @@ public class ChessPosition {
 
     @Override
     public String toString() {
-        return "(" + row + ", " + col + ")";
+        String files = "abcdefgh";
+
+        char file = files.charAt(col - 1);
+
+        return file + "" + row;
     }
 }
